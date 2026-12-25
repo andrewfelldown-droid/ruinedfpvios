@@ -50,6 +50,8 @@ body.pre #stat,body.pre #sig,body.pre #osd,body.pre #top,body.pre #thrbar,body.p
 #start .mb{border:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));color:#fff;padding:12px 14px;font:800 13px system-ui,sans-serif;letter-spacing:.2em;cursor:pointer;transform:skewX(-8deg);text-align:center;flex:none}
 #start .mr .mb{flex:1}
 body.pre #trkHud{display:none!important}
+#trkHud{top:auto;left:50%;right:auto;transform:translateX(-50%);text-align:center}
+#trkBar{margin-left:auto;margin-right:auto}
 @media(max-height:480px){#start .mp{gap:5px}#start .logo{font-size:44px}#start .mb{padding:8px 12px;font-size:12px}#start .mb.go{padding:10px 12px;font-size:13px}#start .grp{margin-top:6px}#start .tag{margin:0 0 2px}}
 #start .mb:active,#start .mb:hover{background:rgba(53,230,255,.28);border-color:#35e6ff}
 #start .mb.go{background:linear-gradient(180deg,#38d6ff,#1b8dff);border:0;font-size:15px;padding:15px 14px;box-shadow:0 6px 26px rgba(40,160,255,.45)}
@@ -1091,7 +1093,8 @@ function updAudio(speed){if(!AC)return;musicTick();const vol=muted?0:S.volume;co
 
 /* ============ camera / loop ============ */
 function applyCam(){camera.fov=S.fov;camera.updateProjectionMatrix()}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const o=$('#osd'),dpr=Math.min(devicePixelRatio||1,2);o.width=w*dpr;o.height=h*dpr}
+function placeTrkHud(){const hud=$('#trkHud');if(!hud)return;const dpr=Math.min(devicePixelRatio||1,2),ch=innerHeight*dpr,fs=Math.round(Math.min(ch*.036,34));const top=Math.ceil((ch*.08+fs*1.5+fs*.5)/dpr+4);hud.style.top=top+'px';hud.style.left='50%';hud.style.right='auto';hud.style.transform='translateX(-50%)';hud.style.textAlign='center';const bar=$('#trkBar');if(bar)bar.style.margin='4px auto 0';const mp=$('#mpHud');if(mp)mp.style.top=(top+76)+'px';const tag=$('#tagX');if(tag)tag.style.top=(top+100)+'px'}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const o=$('#osd'),dpr=Math.min(devicePixelRatio||1,2);o.width=w*dpr;o.height=h*dpr;placeTrkHud()}
 addEventListener('resize',resize);resize();applyCam();
 const osd=$('#osd'),ctx=osd.getContext('2d');
 const droneMesh=new THREE.Group();{const mt=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});const b=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,.12),mt);droneMesh.add(b);for(const sx of[-1,1])for(const sz of[-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.13,.01,.012),mt);a.position.set(sx*.07,0,sz*.07);a.rotation.y=sx*sz*.78;droneMesh.add(a);const pr=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.004,12),mt);pr.position.set(sx*.1,.01,sz*.1);droneMesh.add(pr)}
@@ -1105,7 +1108,7 @@ function drawOSD(){
  const m=w*.06,my=h*.08;
  const sag=fl.battV-fl.motor*.35*(fl.armed?1:0);
  T(`4S ${sag.toFixed(1)}V`,m,my,'left',sag<14?'#ff6a5a':'#fff');
- T(fl.armed?'ARMED':'DISARMED',w/2,my,'center',fl.armed?'#7dff9a':'#ffd36b');
+ const dpr=osd.width/Math.max(1,innerWidth);T(fl.armed?'ARMED':'DISARMED',w-14*dpr,56*dpr+fs*.5,'right',fl.armed?'#7dff9a':'#ffd36b');
  const mm=Math.floor(fl.flightT/60),ss=Math.floor(fl.flightT%60);T(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,w/2,my+fs*1.5,'center');
  const gh=H(P.x,P.z);const alt=Math.max(0,P.y-gh-.1);
  T(`ALT ${alt.toFixed(0)}m`,m,h-my,'left');T(`${(V.length()*3.6).toFixed(0)}km/h`,w-m,h-my,'right');T('ACRO',w/2,h-my,'center');
