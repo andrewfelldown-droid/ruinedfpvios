@@ -1,0 +1,88 @@
+workflows:
+  # ---------------------------------------------------------------------------
+  # 1) Unsigned IPA for quick device testing (install with Sideloadly / AltStore).
+  # ---------------------------------------------------------------------------
+  ios-unsigned:
+    name: "Ruined: FPV unsigned IPA"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Verify project settings
+        script: |
+          test -f RuinedFPV.xcodeproj/project.pbxproj
+          grep -q "INFOPLIST_FILE = RuinedFPV/Info.plist" RuinedFPV.xcodeproj/project.pbxproj
+          grep -q "PRODUCT_BUNDLE_IDENTIFIER = com.drewfelldown.ruinedfpv" RuinedFPV.xcodeproj/project.pbxproj
+          plutil -lint RuinedFPV/Info.plist
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Build (unsigned, device)
+        script: |
+          xcodebuild -project RuinedFPV.xcodeproj \
+            -scheme RuinedFPV \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/Build/Products/Release-iphoneos/RuinedFPV.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/WebGame/index.html"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist"
+          rm -rf Payload build/RuinedFPV-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry build/RuinedFPV-unsigned.ipa Payload
+          ls -la build/RuinedFPV-unsigned.ipa
+    artifacts:
+      - build/RuinedFPV-unsigned.ipa
+
+  # ---------------------------------------------------------------------------
+  # 2) App Store Connect build (signed). Before using:
+  #    - In Codemagic: Teams > Integrations > App Store Connect, add an API key
+  #      named "codemagic" (App Manager role).
+  #    - In App Store Connect: create the app record for com.drewfelldown.ruinedfpv.
+  #    - Codemagic fetches/creates the Apple Distribution certificate + profile.
+  #    - Uncomment the publishing block to push straight to TestFlight.
+  # ---------------------------------------------------------------------------
+  ios-app-store:
+    name: "Ruined: FPV App Store"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.drewfelldown.ruinedfpv
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project RuinedFPV.xcodeproj \
+            --scheme RuinedFPV
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    # publishing:
+    #   app_store_connect:
+    #     auth: integration
+    #     submit_to_testflight: true
