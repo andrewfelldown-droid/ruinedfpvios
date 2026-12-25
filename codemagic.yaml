@@ -53,7 +53,7 @@ workflows:
   #      named "codemagic" (App Manager role).
   #    - In App Store Connect: create the app record for com.drewfelldown.ruinedfpv.
   #    - Codemagic fetches/creates the Apple Distribution certificate + profile.
-  #    - Uncomment the publishing block to push straight to TestFlight.
+  #    - Publishing uploads the signed IPA to App Store Connect / TestFlight.
   # ---------------------------------------------------------------------------
   ios-app-store:
     name: "Ruined: FPV App Store"
@@ -82,7 +82,7 @@ workflows:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
-    # publishing:
-    #   app_store_connect:
-    #     auth: integration
-    #     submit_to_testflight: true
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
