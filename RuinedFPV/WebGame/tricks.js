@@ -27,7 +27,7 @@ export function createTricks(o){
  /* ---------------- HUD ---------------- */
  const css=document.createElement('style');css.textContent=`#trkHud{position:fixed;top:56px;right:14px;z-index:15;text-align:right;font:700 13px/1.35 system-ui,sans-serif;letter-spacing:.1em;color:#cfe;text-shadow:0 0 8px #19e6ff,0 1px 2px #000;pointer-events:none}
 #trkHud b{font-size:20px;color:#fff}#trkHud .st{color:#ffd84a;font-size:15px}#trkBar{height:5px;width:150px;margin:4px 0 0 auto;background:#ffffff22;border-radius:3px;overflow:hidden}#trkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ff0ff,#ff3fd0)}
-#trkPop{position:fixed;left:31vw;top:max(8px,3.5vh);transform:translateX(-50%);z-index:16;pointer-events:none;text-align:center;max-width:36vw}
+#trkPop{position:fixed;left:50%;top:max(72px,16vh);transform:translateX(-50%);z-index:16;pointer-events:none;text-align:center;max-width:50vw}
 #trkPop div{font:900 clamp(11px,1.7vw,17px)/1.15 system-ui,sans-serif;letter-spacing:.1em;color:#fff;text-shadow:0 0 8px #ff3fd0,0 0 3px #19e6ff,0 2px 0 #000;animation:trkUp 2.1s ease-out forwards;white-space:nowrap}
 #trkPop div small{display:block;font-size:.62em;letter-spacing:.2em;color:#ffd84a}#trkPop div.bad{color:#ff6b6b;text-shadow:0 0 14px #f00,0 2px 0 #000}#trkPop div.bank{color:#7dff9a;text-shadow:0 0 14px #1f6,0 2px 0 #000}
 @keyframes trkUp{0%{opacity:0;transform:translateY(8px) scale(.85)}10%{opacity:1;transform:translateY(0) scale(1.08)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
